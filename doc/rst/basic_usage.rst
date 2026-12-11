@@ -43,11 +43,11 @@ Suitable values are provided in the ``XUD_EpTransferType`` `enum`:
     * ``XUD_EPTYPE_DIS``: Disabled endpoint
 
 OUT endpoint N will use index N of the output-endpoint-table, IN endpoint 0x8N will use index N
-of the inpout-endpoint-table. Endpoint 0 must exist in both tables.
+of the input-endpoint-table. Endpoint 0 must exist in both tables.
 
 .. note::
 
-    Endpoints that are not used will ``NAK`` any traffic from the host.
+    Endpoints configured as ``XUD_EPTYPE_DIS`` respond with ``STALL``.
 
 ``PwrConfig``
 -------------
@@ -88,8 +88,9 @@ For increasing flexibility, `xcore.ai` series devices do not have a dedicated `V
 A generic IO port/pin should be used for this purpose (with appropriate external circuitry - see
 data-sheet recommendations).
 
-``lib_xud`` makes a call to a function ``XUD_HAL_GetVBusState()`` that which should be implemented
-to match the target hardware. For example::
+On xcore.ai, self-powered applications must override ``XUD_HAL_GetVBusState()``
+to match the target hardware. The default implementation always reports
+``VBUS`` present. For example::
 
     on tile[USB_TILE]: in port p_vbus = XS1_PORT_1P;
 
@@ -112,7 +113,7 @@ from an external IO expander, for example.
 USB_TILE define
 ===============
 
-In order that ``lib_xua`` may instantiate resources on the correct tile (typically ports) it
+In order that ``lib_xud`` may instantiate resources on the correct tile (typically ports) it
 requires a ``USB_TILE`` define to be set. The default value for the define is ``tile[0]`` so a
 developer only needs to set this if ``XUD_Main()`` is executing on a tile other than 0.
 
@@ -199,6 +200,8 @@ A simple endpoint task is shown below demonstrating basic data transfer to the h
 .. literalinclude:: basic_usage_data_example_xc
 
 
+.. _sec_status_reporting:
+
 Status reporting
 ================
 
@@ -243,7 +246,7 @@ should perform any desired functionality - for example powering up/down external
 
 .. doxygenfunction:: XUD_ResetEndpoint
 
-``XUD_GetBusState()()``
+``XUD_GetBusState()``
 -----------------------
 
 .. doxygenfunction:: XUD_GetBusState
@@ -252,8 +255,6 @@ should perform any desired functionality - for example powering up/down external
 -----------------------
 
 .. doxygenfunction:: XUD_AckBusState
-
-.. _sec_status_reporting:
 
 Status reporting example
 ========================

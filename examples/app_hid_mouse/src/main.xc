@@ -206,9 +206,8 @@ void Endpoint0(chanend chan_ep0_out, chanend chan_ep0_in)
 
 
 /*
- * This function responds to the HID requests
- * - It draws a square using the mouse moving 40 pixels in each direction
- * - The sequence repeats every 500 requests.
+ * Sends HID motion reports of 40 units, cycling right, down, left and up.
+ * The counter delays the next report by counting local loop iterations.
  */
 void hid_mouse(chanend chan_ep_hid)
 {

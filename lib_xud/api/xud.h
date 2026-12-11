@@ -208,7 +208,7 @@ typedef enum XUD_BusState_t
 #endif
 
 /** This performs the low-level USB I/O operations. Note that this
- *  needs to run in a thread with at least 80 MIPS worst case execution
+ *  needs to run in a thread with at least 85 MIPS worst case execution
  *  speed.
  *
  * \param   c_epOut     An array of channel ends, one channel end per
@@ -219,7 +219,8 @@ typedef enum XUD_BusState_t
  *                      this includes a channel to respond to requests on Endpoint 0.
  * \param   noEpIn      The number of input endpoints, should be at least 1 (for Endpoint 0).
  * \param   c_sof       A channel to receive SOF tokens on. This channel must be connected to a process that
- *                      can receive a token once every 125 ms. If tokens are not read, the USB layer will lock up.
+ *                      can receive a token every 125 microseconds at high speed or every millisecond at full speed.
+ *                      If tokens are not read, the USB layer will lock up.
  *                      If no SOF tokens are required ``null`` should be used for this parameter.
  *
  * \param   epTypeTableOut See ``epTypeTableIn``.

@@ -80,7 +80,9 @@ statement.  These are documented below.
 Example
 =======
 
-A simple example of the functionality described in this section is shown below:
+This example uses endpoints without bus status reporting. If an endpoint
+enables ``XUD_STATUS_ENABLE``, also handle ``XUD_RES_UPDATE`` as described in
+:ref:`sec_status_reporting`.
 
 .. literalinclude:: advanced_usage_example_xc
 

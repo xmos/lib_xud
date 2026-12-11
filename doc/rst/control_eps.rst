@@ -80,7 +80,7 @@ This function takes a populated ``USB_SetupPacket_t`` structure as an argument.
 
 This section now details the actual requests handled by this function.
 If parsing the request does not result in a match, the request is not handled, the Endpoint is
-marked “Halted” (Using ``XUD_SetStall_Out()`` and ``XUD_SetStall_In()``) and the function returns
+marked “Halted” (using ``XUD_SetStall()``) and the function returns
 ``XUD_RES_ERR``. The function returns ``XUD_RES_OKAY`` if a request was handled without error
 (See also :ref:`sec_status_reporting`).
 
@@ -90,13 +90,13 @@ marked “Halted” (Using ``XUD_SetStall_Out()`` and ``XUD_SetStall_In()``) and
 
 The ``USB_StandardRequests()`` function  handles the following `Standard Device Requests`:
 
-* ``SET_ADDRESS``: The device address is set in XUD (using ``XUD_SetDevAddr()``).
+* ``SET_ADDRESS``: The device address is set in XUD.
 
 * ``SET_CONFIGURATION``: A global variable is updated with the given configuration value.
 
 * ``GET_STATUS``:  The status of the device is returned. This uses the device Configuration descriptor to return if the device is bus powered or not.
 
-* ``SET_CONFIGURATION``: A global variable is returned with the current configuration last set by ``SET_CONFIGURATION``.
+* ``GET_CONFIGURATION``: The current configuration last set by ``SET_CONFIGURATION`` is returned.
 
 * ``GET_DESCRIPTOR``: Returns the relevant descriptors. Note, some changes of returned descriptor will occur based on the current bus speed the device is running.
 
@@ -114,7 +114,6 @@ In addition the following test mode requests are dealt with (with the correct te
   * ``TEST_K``
   * ``TEST_SE0_NAK``
   * ``TEST_PACKET``
-  * ``FORCE_ENABLE``
 
 ``USB_StandardRequests()``: Standard Interface Requests
 -------------------------------------------------------
@@ -177,11 +176,13 @@ A simple example wrapper function is provided to aid XC applications in implemen
 
 .. doxygenfunction:: XUD_Init_Simple_Ep0_Msos_Descriptors
 
+.. _sec_control_endpoint_example:
+
 Control Endpoint Example
 ========================
 
-The code listing below shows a simple example of a endpoint 0 implementation showing the use of
-``USB_SetupPacket_t``, ``USB_SetSetupPacket()`` and ``USBStandardRequests()``:
+The code listing below shows an endpoint 0 implementation using
+``USB_SetupPacket_t``, ``USB_GetSetupPacket()`` and ``USB_StandardRequests()``:
 
 .. literalinclude:: control_ep_example_xc
 

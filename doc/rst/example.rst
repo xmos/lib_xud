@@ -21,7 +21,7 @@ using an `xcore` device.
     drivers to run on Windows, macOS or Linux.
 
 The full source for this application is provided along side the ``lib_xud`` software download in the
-`examples/app_hid_house` directory.
+``examples/app_hid_mouse`` directory.
 
 .. note::
 
@@ -63,19 +63,18 @@ attempts to run as a high-speed device.
 HID endpoint task
 =================
 
-This function responds to the HID requests - it moves the mouse cursor in square by moving 40
-pixels in each direction in sequence every 100 requests using a basic state-machine. This function
-could be easily changed to feed other data back (for example based on user input).
+The HID endpoint sends relative motion reports of 40 units each, cycling
+right, down, left and up to trace a square. The task changes direction with
+each report. A local loop counter delays submission of the next report.
+The task could instead generate reports from user input.
 
 .. literalinclude:: ../../examples/app_hid_mouse/src/main.xc
    :start-at: void hid_mouse
    :end-at: //
 
-Note, this endpoint does not receive or check for status data. It always performs IN transactions.
-Since it’s behaviour is not modified based on bus speed the mouse cursor will move more slowly
-when connected via a full-speed port. Ideally the device would either modify its required polling
-rate in its descriptors (`bInterval` in the endpoint descriptor) or the counter value it is using
-in the ``hid_mouse()`` function.
+This endpoint performs IN transfers and does not check for USB bus status
+updates. The host's polling interval depends on the bus speed and the
+``bInterval`` value in the endpoint descriptor.
 
 Should processing take longer that the host IN polls, the ``XUD_Main()`` task will simply `NAK` the
 host. The ``XUD_SetBuffer()`` function will return when the packet transmission is complete.
@@ -115,7 +114,7 @@ changed to high/full. Please refer to section 9.6.2 of the USB 2.0 specification
 For a full-speed only device this is not required.
 
 Typically a device qualifier descriptor is derived mechanically from the device descriptor. The
-``USB_StandardRequest()`` function will build a device qualifier from the device descriptors passed
+``USB_StandardRequests()`` function will build a device qualifier from the device descriptors passed
 to it based on the speed the device is currently running at.
 
 Configuration descriptor

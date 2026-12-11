@@ -1,6 +1,12 @@
 lib_xud change log
 ==================
 
+UNRELEASED
+----------
+
+  * FIXED:    Updated USB device and endpoint examples for the current API
+    and corrected the resource and configuration guidance.
+
 4.0.1
 -----
 

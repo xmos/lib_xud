@@ -55,17 +55,19 @@ This process is identical to that of standard (non-HiBW) isochronous transfers, 
 * For OUT transfers, the buffer must be at least ``3 * XUD_USB_ISO_EP_MAX_TXN_SIZE`` bytes to accommodate temporary storage needed during error handling,
   even though only one transfer's worth of space is ultimately used.
 
-To poll for transfer completion, use the select handler functions :c:func:`XUD_GetData_Select` or :c:func:`XUD_SetData_Select`.
-These will return:
+Use :c:func:`XUD_GetData_Select` and :c:func:`XUD_SetData_Select` in an XC
+``select`` to handle notifications from XUD. The handlers write one of the
+following values to their result argument:
 
-* ``XUD_RES_WAIT``: transfer is still in progress — continue calling the function.
-* ``XUD_RES_OK``: transfer completed successfully.
-* ``XUD_RES_ERROR``: returned by :c:func:`XUD_SetData_Select` to indicate that an error occurred during the transfer.
+* ``XUD_RES_WAIT``: the transfer is still in progress. Wait for another notification.
+* ``XUD_RES_OKAY``: the transfer completed successfully.
+* ``XUD_RES_ERR``: the transfer failed. For an IN endpoint, submit a new transfer.
+* ``XUD_RES_UPDATE``: the USB bus state changed. See :ref:`sec_status_reporting`.
 
 Example of asynchronous operation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-A simple example of asynchronous high bandwidth transfer is shown below:
+The following example uses endpoints without bus status reporting:
 
 .. code-block:: c
 
@@ -74,14 +76,15 @@ A simple example of asynchronous high bandwidth transfer is shown below:
     void ExampleEndpoint(chanend c_ep_out, chanend c_ep_in)
     {
         unsigned char rxBuffer[3 * XUD_USB_ISO_EP_MAX_TXN_SIZE];
-        const int IN_TRANSFER_SIZE = XUD_USB_ISO_EP_MAX_TXN_SIZE + 100; /* Example size to demostrate transfer spanning 2 transactions*/
+        enum { IN_TRANSFER_SIZE = 2 * XUD_USB_ISO_EP_MAX_TXN_SIZE };
         unsigned char txBuffer[IN_TRANSFER_SIZE];
         for(int i = 0; i < IN_TRANSFER_SIZE; i++)
         {
             txBuffer[i] = i % 256; // Example data to send
         }
 
-        int length, result;
+        unsigned length;
+        XUD_Result_t result;
 
         XUD_ep ep_out = XUD_InitEp(c_ep_out);
         XUD_ep ep_in = XUD_InitEp(c_ep_in);
@@ -97,10 +100,10 @@ A simple example of asynchronous high bandwidth transfer is shown below:
             select
             {
                 case XUD_GetData_Select(c_ep_out, ep_out, length, result):
-                    if(result != XUD_RES_WAIT)
+                    if(result == XUD_RES_OKAY)
                     {
                         /* Process received packet */
-                        for(int i = 0; i < length; i++)
+                        for(unsigned i = 0; i < length; i++)
                         {
                             // Process packet...
                         }
@@ -110,15 +113,7 @@ A simple example of asynchronous high bandwidth transfer is shown below:
                     break;
 
                 case XUD_SetData_Select(c_ep_in, ep_in, result):
-                    if (result != XUD_RES_WAIT)
-                    {
-                        if (result == XUD_RES_ERROR)
-                        {
-                            /* Handle error, e.g., retry */
-                            XUD_SetReady_In(ep_in, txBuffer, sizeof(txBuffer));
-                        }
-                    }
-                    else
+                    if(result == XUD_RES_OKAY)
                     {
                         /* Packet successfully sent to host */
                         // Prepare next packet...
@@ -126,6 +121,11 @@ A simple example of asynchronous high bandwidth transfer is shown below:
                         {
                             txBuffer[i] = (txBuffer[i]+1) % 256; // Example data to send
                         }
+                        XUD_SetReady_In(ep_in, txBuffer, sizeof(txBuffer));
+                    }
+                    else if(result == XUD_RES_ERR)
+                    {
+                        /* Retry the same data. */
                         XUD_SetReady_In(ep_in, txBuffer, sizeof(txBuffer));
                     }
                     break;

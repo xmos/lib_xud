@@ -594,8 +594,7 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
             asm("ldaw %0, %1[%2]":"=r"(x):"r"(epAddr_Ready),"r"(i+USB_MAX_NUM_EP)); //epAddr_Ready_Setup
             ep_info[i].array_ptr_setup = x;
 
-            asm("mov %0, %1":"=r"(x):"r"(c_ep_out[i]));
-            ep_info[i].xud_chanend = x;
+            ep_info[i].xud_chanend = epChans0[i];
 
             asm("getd %0, res[%1]":"=r"(x):"r"(c_ep_out[i]));
             ep_info[i].client_chanend = x;
@@ -614,8 +613,7 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
 #else
             ep_info[i].pid = USB_PID_DATA0;
 #endif
-            asm("ldaw %0, %1[%2]":"=r"(x):"r"(ep_info),"r"(i*sizeof(XUD_ep_info)/sizeof(unsigned)));
-            outuint(c_ep_out[i], x);
+            outuint(c_ep_out[i], epAddr[i]);
         }
     }
 
@@ -630,8 +628,7 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
             ep_info[USB_MAX_NUM_EP_OUT+i].array_ptr = x;
             ep_info[USB_MAX_NUM_EP_OUT+i].saved_array_ptr = 0;
 
-            asm("mov %0, %1":"=r"(x):"r"(c_ep_in[i]));
-            ep_info[USB_MAX_NUM_EP_OUT+i].xud_chanend = x;
+            ep_info[USB_MAX_NUM_EP_OUT+i].xud_chanend = epChans0[i+USB_MAX_NUM_EP_OUT];
 
             asm("getd %0, res[%1]":"=r"(x):"r"(c_ep_in[i]));
             ep_info[USB_MAX_NUM_EP_OUT+i].client_chanend = x;
@@ -652,8 +649,7 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
             ep_info[USB_MAX_NUM_EP_OUT+i].saved_frame = 0;
             ep_info[USB_MAX_NUM_EP_OUT+i].out_err_flag = 0;
 
-            asm("ldaw %0, %1[%2]":"=r"(x):"r"(ep_info),"r"((USB_MAX_NUM_EP_OUT+i)*sizeof(XUD_ep_info)/sizeof(unsigned)));
-            outuint(c_ep_in[i], x);
+            outuint(c_ep_in[i], epAddr[USB_MAX_NUM_EP_OUT+i]);
         }
     }
 

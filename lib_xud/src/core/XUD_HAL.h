@@ -17,7 +17,10 @@
 // TODO should be properly in HAL
 unsigned XtlSelFromMhz(unsigned m);
 #else
+#ifdef __XC__
+/* Uses tileref and reference parameters, so XC only */
 #include "XUD_USBTile_Support.h"
+#endif
 #include "xs1_to_glx.h"
 #include "xs2_su_registers.h"
 #endif

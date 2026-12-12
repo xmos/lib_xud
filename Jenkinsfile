@@ -22,7 +22,7 @@ pipeline {
     )
     string(
       name: 'INFR_APPS_VERSION',
-      defaultValue: 'v3.2.1',
+      defaultValue: 'v4.0.0',
       description: 'The infr_apps version'
     )
     choice(name: 'TEST_LEVEL', choices: ['smoke', 'default', 'extended'],

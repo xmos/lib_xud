@@ -10,8 +10,7 @@ set(LIB_ASM_SRCS src/core/XUD_IoLoop.S
                  src/core/XUD_TestMode.S
                  src/core/XUD_CRC5_Table.S
                  src/core/XUD_USBTile_Support.S
-                 src/core/XUD_CRC5_Table_Addr.S
-                 src/user/client/XUD_EpFuncs.S)
+                 src/core/XUD_CRC5_Table_Addr.S)
 set(LIB_COMPILER_FLAGS -O3
                        -fasm-linenum
                        -fcomment-asm

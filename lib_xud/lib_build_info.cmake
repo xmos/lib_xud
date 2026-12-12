@@ -24,16 +24,26 @@ set(LIB_COMPILER_FLAGS -O3
                        -Wfloat-equal
                        -Wshadow)
 
-set(LIB_COMPILER_FLAGS_XUD_IoLoop.S   ${LIB_COMPILER_FLAGS} -fschedule)
+if(APP_BUILD_ARCH STREQUAL "vx4b")
+    # Listing options of the XS assembler
+    list(REMOVE_ITEM LIB_COMPILER_FLAGS -fasm-linenum -fcomment-asm)
 
-set(LIB_COMPILER_FLAGS_XUD_Client.xc         ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_Main.xc           ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_PhyResetUser.xc   ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_Support.xc        ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_IOLoopCall.xc     ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_Signalling.xc     ${LIB_COMPILER_FLAGS} -mno-dual-issue -Wno-return-type)
-set(LIB_COMPILER_FLAGS_XUD_TestMode.xc       ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_SetCrcTableAddr.c ${LIB_COMPILER_FLAGS} -mno-dual-issue)
-set(LIB_COMPILER_FLAGS_XUD_User.c            ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    # A link of objects alone does not bring in libxc, which the XC sources need
+    foreach(target ${APP_BUILD_TARGETS})
+        target_link_libraries(${target} PRIVATE xc)
+    endforeach()
+else()
+    set(LIB_COMPILER_FLAGS_XUD_IoLoop.S   ${LIB_COMPILER_FLAGS} -fschedule)
+
+    set(LIB_COMPILER_FLAGS_XUD_Client.xc         ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_Main.xc           ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_PhyResetUser.xc   ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_Support.xc        ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_IOLoopCall.xc     ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_Signalling.xc     ${LIB_COMPILER_FLAGS} -mno-dual-issue -Wno-return-type)
+    set(LIB_COMPILER_FLAGS_XUD_TestMode.xc       ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_SetCrcTableAddr.c ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+    set(LIB_COMPILER_FLAGS_XUD_User.c            ${LIB_COMPILER_FLAGS} -mno-dual-issue)
+endif()
 
 XMOS_REGISTER_MODULE()

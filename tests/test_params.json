@@ -1,0 +1,66 @@
+{
+    "levels": {
+        "smoke": {
+            "arch": ["xs3"],
+            "ep": [1],
+            "address": [1],
+            "bus_speed": ["HS", "FS"],
+            "dummy_threads": [5],
+            "core_freq": [600],
+            "hbw_support": ["hbw_on", "hbw_off"]
+        },
+        "default": {
+            "arch": ["xs3"],
+            "ep": [1, 4],
+            "address": [1],
+            "bus_speed": ["HS", "FS"],
+            "dummy_threads": [0, 5],
+            "core_freq": [600],
+            "hbw_support": ["hbw_on", "hbw_off"]
+        },
+        "extended": {
+            "arch": ["xs3"],
+            "ep": [1, 4],
+            "address": [1],
+            "bus_speed": ["HS", "FS"],
+            "dummy_threads": [0, 5],
+            "core_freq": [600, 800],
+            "hbw_support": ["hbw_on", "hbw_off"]
+        }
+    },
+    "tests": {
+        "test_bulk_loopback": {"dummy_threads": [4]},
+        "test_bulk_rx_multiep": {"ep": [3], "dummy_threads": [0]},
+        "test_bulk_rx_multiep_select": {"ep": [3]},
+        "test_bulk_rx_multiep_select_c": {"ep": [3]},
+        "test_bulk_tx_multiep": {"ep": [3], "dummy_threads": [0]},
+        "test_bulk_tx_multiep_select": {"ep": [3]},
+        "test_bulk_tx_multiep_select_c": {"ep": [3]},
+        "test_control_basic_get": {"ep": [0]},
+        "test_control_basic_get_epmax": {"ep": [0]},
+        "test_control_basic_set": {"ep": [0]},
+        "test_control_notready": {"ep": [0]},
+        "test_control_traffic": {"ep": [0]},
+        "test_crc_basic": {
+            "ep": [1],
+            "address": [1],
+            "bus_speed": ["HS"],
+            "dummy_threads": [5],
+            "core_freq": [600]
+        },
+        "test_device_attach": {"ep": [1], "address": [1]},
+        "test_device_attach_notification": {"ep": [1], "address": [1]},
+        "test_device_attach_notification_nordy": {"ep": [1], "address": [1]},
+        "test_iso_hbw_loopback_2tr": {"core_freq": [600, 800]},
+        "test_iso_hbw_rx_2tr": {"core_freq": [600, 800]},
+        "test_iso_hbw_rx_err": {"core_freq": [600, 800]},
+        "test_iso_hbw_rx_suspend_mid_trans": {"core_freq": [600, 800]},
+        "test_iso_hbw_tx_2tr": {"core_freq": [600, 800]},
+        "test_iso_hbw_tx_err": {"core_freq": [600, 800]},
+        "test_iso_hbw_tx_suspend_mid_trans": {"core_freq": [600, 800]},
+        "test_iso_rx_basic": {"core_freq": [600, 800]},
+        "test_iso_tx_basic": {"core_freq": [600, 800]},
+        "test_stall_control": {"ep": [0]},
+        "test_stall_control_epready": {"ep": [0]}
+    }
+}

@@ -1,9 +1,8 @@
 # Copyright 2016-2026 XMOS LIMITED.
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
 import pytest
-from copy import deepcopy
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction
 from usb_packet import CreateSofToken, TokenPacket, TxDataPacket, USB_PID
@@ -12,10 +11,6 @@ from usb_signalling import UsbSuspend, UsbResume
 # |SOF MDATA DATA1   |SOF MDATA         | Suspend ... Resume | SOF MDATA DATA1  | SOF MDATA DATA1
 # | Receive          |Partial transfer  |                    | Drop             | Receive
 
-# Run at increased system frequency
-PARAMS = deepcopy(PARAMS)
-for k in PARAMS:
-    PARAMS[k].update({"core_freq": [600, 800]})
 
 from usb_phy import USB_PKT_TIMINGS
 INTER_TRANSACTION_DELAY = USB_PKT_TIMINGS["TX_TO_TX_PACKET_DELAY"]

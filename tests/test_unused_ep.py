@@ -6,7 +6,7 @@
 
 import pytest
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction
 

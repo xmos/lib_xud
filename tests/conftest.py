@@ -8,6 +8,7 @@ import sys
 import re
 from filelock import FileLock
 import itertools
+import json
 
 import pytest
 
@@ -25,36 +26,25 @@ XN_FILES = [
 combine_test = combine_process(os.path.dirname(os.path.abspath(__file__)))
 xcov_comb = xcov_combine()
 
-# Note, HS tests will be skipped unless 85MIPS are available to lib_xud
-PARAMS = {
-    "extended": {
-        "arch": ["xs3"],
-        "ep": [1, 4],
-        "address": [1],
-        "bus_speed": ["HS", "FS"],
-        "dummy_threads": [0, 5],  # Note, plus 2 for test cores
-        "core_freq": [600, 800],
-        "hbw_support": ["hbw_on", "hbw_off"]
-    },
-    "default": {
-        "arch": ["xs3"],
-        "ep": [1, 4],
-        "address": [1],
-        "bus_speed": ["HS", "FS"],
-        "dummy_threads": [0, 5],  # Note, plus 2 for test cores
-        "core_freq": [600],
-        "hbw_support": ["hbw_on", "hbw_off"]
-    },
-    "smoke": {
-        "arch": ["xs3"],
-        "ep": [1],
-        "address": [1],
-        "bus_speed": ["HS", "FS"],
-        "dummy_threads": [5],  # Note, plus 2 for test cores
-        "core_freq": [600],
-        "hbw_support": ["hbw_on", "hbw_off"]
-    },
-}
+# The parameters each test runs with at each test level. tests/test_params.cmake
+# reads the same file to declare the builds, so a parameter is written once.
+# Note, HS tests will be skipped unless 85MIPS are available to lib_xud, and
+# dummy_threads is in addition to the two threads of the test itself.
+TESTS_DIR = Path(__file__).parent
+with open(TESTS_DIR / "test_params.json") as params_file:
+    TEST_PARAMS = json.load(params_file)
+
+for _test, _overrides in TEST_PARAMS["tests"].items():
+    assert (TESTS_DIR / f"{_test}.py").is_file(), f"test_params.json: no test called {_test}"
+    for _level in TEST_PARAMS["levels"].values():
+        assert set(_overrides) <= set(_level), f"test_params.json: unknown parameter for {_test}"
+
+
+def test_params(test, level):
+    """The values of each parameter for a test module at a test level."""
+    params = dict(TEST_PARAMS["levels"][level])
+    params.update(TEST_PARAMS["tests"].get(test, {}))
+    return params
 
 
 def pytest_addoption(parser):
@@ -93,20 +83,16 @@ def pytest_configure(config):
 
 
 def pytest_generate_tests(metafunc):
-    try:
-        PARAMS = metafunc.module.PARAMS  # noqa F401
-        if metafunc.config.getoption("clean"):
-            params = PARAMS.get("extended", PARAMS["default"])
-        elif metafunc.config.getoption("testlevel") == "smoke":
-            params = PARAMS.get("smoke", PARAMS["default"])
-        elif metafunc.config.getoption("testlevel") == "extended":
-            params = PARAMS.get("extended", PARAMS["default"])
-        else:
-            params = PARAMS["default"]
-        if metafunc.config.getoption("xcov"):
-            os.environ["enabletracing"] = "True"
-    except AttributeError:
-        params = {}
+    if metafunc.config.getoption("clean") or metafunc.config.getoption("testlevel") == "extended":
+        level = "extended"
+    elif metafunc.config.getoption("testlevel") == "smoke":
+        level = "smoke"
+    else:
+        level = "default"
+    if metafunc.config.getoption("xcov"):
+        os.environ["enabletracing"] = "True"
+
+    params = test_params(metafunc.module.__name__, level)
 
     # param names that are also fixturenames (Arguments to test_RunUsbSession()).
     param_names = [name for name in params if name in metafunc.fixturenames]

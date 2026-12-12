@@ -89,6 +89,11 @@ void XUD_HAL_SetDeviceAddress(unsigned char address);
  **/
 void XUD_HAL_EnableUsb(unsigned pwrConfig);
 
+#ifdef __VX4B__
+/* Configure the USB shim ports and clock blocks on the USB tile. */
+void XUD_HAL_ConfigurePorts(void);
+#endif
+
 /**
  * \brief  HAL funtion to get state of VBUS line, if any
  * \param  none

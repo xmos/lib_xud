@@ -1,5 +1,6 @@
 // Copyright 2019-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
+#ifndef __VX4B__
 
 #include <xs1.h>
 #include "xud.h"
@@ -504,4 +505,4 @@ void XUD_HAL_UnSuspendPhy(void)
     write_sswitch_reg(get_local_tile_id(), XS1_SSWITCH_USB_PHY_CFG0_NUM, d);
 #endif
 }
-
+#endif

@@ -6,9 +6,9 @@ lib_xud: USB Device Library
 
 :vendor: XMOS
 :version: 4.0.1
-:scope: General Use
+:scope: General use
 :description: USB device library
-:category: General Purpose
+:category: General purpose
 :keywords: USB
 :devices: xcore.ai, xcore-200
 

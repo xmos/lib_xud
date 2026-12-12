@@ -1,5 +1,6 @@
 // Copyright 2015-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
+#ifndef __VX4B__
 /** XUD_USBTile_Support.S
   * @brief     Support functions for USB Tile use
   * @author    Ross Owen, XMOS Limited
@@ -73,3 +74,4 @@ XUD_DisableUsbPortMux:
 .set XUD_DisableUsbPortMux.maxtimers, 0
 .set XUD_DisableUsbPortMux.maxcores, 1
 .set XUD_DisableUsbPortMux.locnochandec, 1
+#endif

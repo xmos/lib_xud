@@ -5,11 +5,16 @@
   * @author    Ross Owen, XMOS Limited
   */
 
+#if defined(__VX4B__)
+.section .data, "aw", @progbits
+.p2align 2
+#else
 .section .dp.data, "adw", @progbits
-.globl crc5Table_Addr
-.type crc5Table_Addr, @object
 .cc_top crc5Table_Addr.func, crc5Table_Addr
 .align 4
+#endif
+.globl crc5Table_Addr
+.type crc5Table_Addr, @object
 crc5Table_Addr:
 .byte 0x2
 .byte 0x1d
@@ -2060,4 +2065,6 @@ crc5Table_Addr:
 .byte 0x17
 .byte 0x8
 .size crc5Table_Addr, .-crc5Table_Addr
+#ifndef __VX4B__
 .cc_bottom crc5Table_Addr.func
+#endif

@@ -20,6 +20,18 @@
 #include "XUD_HAL.h"
 #include "XUD_TimingDefines.h"
 
+#ifdef __VX4B__
+#define XUD_WORD_ADDRESS(base, offset, address) \
+    asm("sh2add %0, %2, %1" : "=r"(address) : "r"(base), "r"(offset))
+#define XUD_CHANNEL_DEST(c, dest) \
+    asm("xm.getd %0, %1" : "=r"(dest) : "r"(c))
+#else
+#define XUD_WORD_ADDRESS(base, offset, address) \
+    asm("ldaw %0, %1[%2]" : "=r"(address) : "r"(base), "r"(offset))
+#define XUD_CHANNEL_DEST(c, dest) \
+    asm("getd %0, res[%1]" : "=r"(dest) : "r"(c))
+#endif
+
 #if (USB_MAX_NUM_EP_IN != 16)
 #error USB_MAX_NUM_EP_IN must be 16!
 #endif
@@ -186,6 +198,9 @@ static int XUD_Manager_loop(XUD_chan epChans0_local[], XUD_chan epAddrReady_loca
 {
     int reset = 1;            /* Flag for if device is returning from a reset */
 
+#ifdef __VX4B__
+    XUD_HAL_ConfigurePorts();
+#else
     /* Make sure ports are on and reset port states */
     set_port_use_on(p_usb_clk);
     set_port_use_on(p_usb_txd);
@@ -304,6 +319,7 @@ static int XUD_Manager_loop(XUD_chan epChans0_local[], XUD_chan epAddrReady_loca
 
     /* Clock RxA port from USB clock - helps fall event */
     configure_in_port(flag1_port, rx_usb_clk);
+#endif
 
     unsigned noExit = 1;
 
@@ -560,7 +576,7 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
         /* Mark all EP's as halted, we might later clear this if the EP is in use */
         ep_info[i].halted = USB_PIDn_STALL;
 
-        asm("ldaw %0, %1[%2]":"=r"(x):"r"(ep_info),"r"(i*sizeof(XUD_ep_info)/sizeof(unsigned)));
+        XUD_WORD_ADDRESS(ep_info, i * sizeof(XUD_ep_info) / sizeof(unsigned), x);
         epAddr[i] = x;
     }
 
@@ -574,7 +590,7 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
         ep_info[USB_MAX_NUM_EP_OUT+i].halted = USB_PIDn_STALL;
         ep_info[USB_MAX_NUM_EP_OUT+i].current_transaction = 0;
 
-        asm("ldaw %0, %1[%2]":"=r"(x):"r"(ep_info),"r"((USB_MAX_NUM_EP_OUT+i)*sizeof(XUD_ep_info)/sizeof(unsigned)));
+        XUD_WORD_ADDRESS(ep_info, (USB_MAX_NUM_EP_OUT + i) * sizeof(XUD_ep_info) / sizeof(unsigned), x);
         epAddr[USB_MAX_NUM_EP_OUT+i] = x;
     }
 
@@ -587,16 +603,16 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
             unsigned x;
             epChans0[i] = XUD_Sup_GetResourceId(c_ep_out[i]);
 
-            asm("ldaw %0, %1[%2]":"=r"(x):"r"(epAddr_Ready),"r"(i));
+            XUD_WORD_ADDRESS(epAddr_Ready, i, x);
             ep_info[i].array_ptr = x;
             ep_info[i].saved_array_ptr = 0;
 
-            asm("ldaw %0, %1[%2]":"=r"(x):"r"(epAddr_Ready),"r"(i+USB_MAX_NUM_EP)); //epAddr_Ready_Setup
+            XUD_WORD_ADDRESS(epAddr_Ready, i + USB_MAX_NUM_EP, x);
             ep_info[i].array_ptr_setup = x;
 
             ep_info[i].xud_chanend = epChans0[i];
 
-            asm("getd %0, res[%1]":"=r"(x):"r"(c_ep_out[i]));
+            XUD_CHANNEL_DEST(c_ep_out[i], x);
             ep_info[i].client_chanend = x;
 
             epStatFlagTableOut[i] = epTypeTableOut[i] & XUD_STATUS_ENABLE;
@@ -624,13 +640,13 @@ void SetupEndpoints(chanend c_ep_out[], int noEpOut, chanend c_ep_in[], int noEp
             int x;
             epChans0[i+USB_MAX_NUM_EP_OUT] = XUD_Sup_GetResourceId(c_ep_in[i]);
 
-            asm("ldaw %0, %1[%2]":"=r"(x):"r"(epAddr_Ready),"r"(USB_MAX_NUM_EP_OUT+i));
+            XUD_WORD_ADDRESS(epAddr_Ready, USB_MAX_NUM_EP_OUT + i, x);
             ep_info[USB_MAX_NUM_EP_OUT+i].array_ptr = x;
             ep_info[USB_MAX_NUM_EP_OUT+i].saved_array_ptr = 0;
 
             ep_info[USB_MAX_NUM_EP_OUT+i].xud_chanend = epChans0[i+USB_MAX_NUM_EP_OUT];
 
-            asm("getd %0, res[%1]":"=r"(x):"r"(c_ep_in[i]));
+            XUD_CHANNEL_DEST(c_ep_in[i], x);
             ep_info[USB_MAX_NUM_EP_OUT+i].client_chanend = x;
 
             ep_info[USB_MAX_NUM_EP_OUT+i].pid = USB_PIDn_DATA0;
@@ -686,5 +702,4 @@ int XUD_Main(chanend c_ep_out[], int noEpOut,
 
     return 0;
 }
-
 

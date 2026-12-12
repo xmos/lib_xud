@@ -5,6 +5,54 @@
 #include "XUD_USB_Defines.h"
 #include "XUD_AlignmentDefines.h"
 
+#ifdef __VX4B__
+.text
+.p2align 2
+.globl XUD_UsbTestSE0
+.type XUD_UsbTestSE0, @function
+.resource_const XUD_UsbTestSE0, "stack_frame_bytes", 0
+.resource_list_empty XUD_UsbTestSE0, "callees"
+.resource_list_empty XUD_UsbTestSE0, "tail_callees"
+.resource_list_empty XUD_UsbTestSE0, "parallel_callees"
+XUD_UsbTestSE0:
+    lw          a0, p_usb_rxd
+    lw          a1, p_usb_txd
+    lw          a2, flag1_port
+    lla         a3, crc5Table
+
+/* Accept any address; NAK an IN token only if its CRC5 matches. */
+.Ltest_token:
+    xm.inpw     a4, a0, 8
+    li          t3, 16
+    xm.setpsc   a0, t3
+    srli        a4, a4, 24
+    xm.in       t3, a0
+    srli        a5, t3, 16
+    andi        a6, a5, 0x7ff
+    srli        a5, a5, 11
+    add         a6, a3, a6
+    lbu         a6, 0(a6)
+    bne         a5, a6, .Ltest_bad_token
+    li          a5, USB_PIDn_IN
+    bne         a4, a5, .Ltest_token
+
+    nop
+    nop
+    nop
+    nop
+    nop
+    li          a4, USB_PIDn_NAK
+    xm.outpwi   a1, a4, 8
+    xm.syncr    a1
+    j           .Ltest_token
+
+.Ltest_bad_token:
+    xm.in       t3, a2
+    bnez        t3, .Ltest_bad_token
+    xm.setci    a0, XS1_SETC_RUN_CLRBUF
+    j           .Ltest_token
+.size XUD_UsbTestSE0, .-XUD_UsbTestSE0
+#else
 .issue_mode dual
 
 .globl XUD_UsbTestSE0.nstackwords
@@ -76,3 +124,4 @@ InvalidTestToken:
 
 
 .cc_bottom XUD_UsbTestSE0.func
+#endif

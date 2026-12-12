@@ -6,6 +6,8 @@ UNRELEASED
 
   * FIXED:    Updated USB device and endpoint examples for the current API
     and corrected the resource and configuration guidance.
+  * CHANGED:  Simulator tests build with XCommon CMake instead of xcommon
+    Makefiles; each test builds only the configurations it runs
 
 4.0.1
 -----

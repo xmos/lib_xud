@@ -5,7 +5,7 @@
 # Basic check of PING functionality
 import pytest
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_packet import (
     TokenPacket,
     RxHandshakePacket,

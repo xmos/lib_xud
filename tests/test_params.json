@@ -40,6 +40,7 @@
         "test_control_basic_get_epmax": {"ep": [0]},
         "test_control_basic_set": {"ep": [0]},
         "test_control_notready": {"ep": [0]},
+        "test_control_std_requests": {"ep": [0]},
         "test_control_traffic": {"ep": [0]},
         "test_crc_basic": {
             "ep": [1],

@@ -47,7 +47,7 @@ enum USB_DescriptorTypes_t
     USB_DESCTYPE_INTERFACE_ASSOCIATION  = 0x0B, /* Interface association descriptor */
 };
 
-#ifdef __STDC__
+#if defined(__STDC__) && !defined(__XC__)
 
 /* No current support for __attribute((packed)) in XC */
 

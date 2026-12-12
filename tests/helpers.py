@@ -12,6 +12,15 @@ import subprocess
 
 args = {"arch": "xs3"}
 
+TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# The parameters each test runs with at each test level, and the name of the
+# build configuration for each combination. test_params.cmake reads the same
+# file to declare the builds, so a parameter is written once.
+# Note, HS tests will be skipped unless 85MIPS are available to lib_xud, and
+# dummy_threads is in addition to the two threads of the test itself.
+TEST_PARAMS = Pyxsim.TestParams(os.path.join(TESTS_DIR, "test_params.json"))
+
 
 def create_if_needed(folder):
     if not os.path.exists(folder):
@@ -119,13 +128,21 @@ def do_usb_test(
     # Shared test code for all RX tests using the test_rx application
     testname, _ = os.path.splitext(os.path.basename(test_file))
 
-    desc = f"{arch}_{core_freq}_{dummy_threads}_{ep}_{address}_{bus_speed}_{hbw_support}"
+    desc = TEST_PARAMS.config_name(
+        arch=arch,
+        core_freq=core_freq,
+        dummy_threads=dummy_threads,
+        ep=ep,
+        address=address,
+        bus_speed=bus_speed,
+        hbw_support=hbw_support,
+    )
     binary = f"{testname}/bin/{desc}/{testname}_{desc}.xe"
 
     # Each combination of parameters is a build configuration of the test's
     # application (test_app.cmake), built here the first time a test needs it.
     # The core frequency selects the XN file, so each has its own build directory.
-    Pyxsim.build(binary, build_dir=os.path.join(os.path.dirname(__file__), f"build_{core_freq}"))
+    Pyxsim.build(binary, build_dir=os.path.join(TESTS_DIR, f"build_{core_freq}"))
 
     assert len(sessions) == 1, "Multiple sessions not yet supported"
 

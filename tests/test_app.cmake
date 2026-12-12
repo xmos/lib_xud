@@ -3,24 +3,23 @@
 # Include this from a test's CMakeLists.txt, after its project() command and
 # after setting TEST_FLAGS to the test's own compiler definitions, and call
 # XMOS_REGISTER_APP() there afterwards: XCommon CMake takes the application's
-# directory from the file that makes that call. This file declares one build configuration for each
-# combination of test parameters, named as the pytest test bench names it:
+# directory from the file that makes that call.
 #
-#     <arch>_<core freq>_<dummy threads>_<endpoint>_<address>_<bus speed>_<hbw>
-#
-# Nothing is built until a test asks for its configuration (Pyxsim.build()).
-#
-# The core frequency selects the XN file, and XCommon CMake allows one target
-# per application, so TEST_FREQ is a cache option: configure one build directory
-# for each frequency (build_600, build_800).
+# This declares one build configuration for each combination of parameters
+# that test_params.json gives the test, named as the pytest test bench names
+# it. Nothing is built until a test asks for its configuration
+# (Pyxsim.build()).
 set(TEST_ARCH xs3)
-set(TEST_FREQ 600 CACHE STRING "Core frequency in MHz; selects shared/test_<arch>_<freq>.xn")
-# Every value used by conftest.py's PARAMS or a test module's override of them.
-set(TEST_DTHREADS_LIST 0 4 5)
-set(TEST_EP_NUM_LIST 0 1 3 4)
-set(TEST_ADDRESS_LIST 1)
-set(TEST_BUS_SPEED_LIST HS FS)
-set(TEST_HBW_EP_LIST hbw_on hbw_off)
+
+# The core frequency selects the XN file, and XCommon CMake allows one target
+# per application, so there is one build directory for each frequency.
+set(TEST_FREQ 600 CACHE STRING "Core frequency in MHz; selects shared/test_xs3_<freq>.xn")
+
+# test_params.cmake is test_support's examples/test_params/test_params.cmake;
+# tests/test_build_configs.py checks it against the test bench.
+include(${CMAKE_CURRENT_LIST_DIR}/test_params.cmake)
+test_params_configs(test_configs ${CMAKE_CURRENT_LIST_DIR}/test_params.json ${PROJECT_NAME}
+                    WHERE arch ${TEST_ARCH} core_freq ${TEST_FREQ})
 
 # XCommon CMake looks for the XN file in the application's own directory.
 configure_file(${CMAKE_CURRENT_LIST_DIR}/shared/test_${TEST_ARCH}_${TEST_FREQ}.xn
@@ -42,34 +41,22 @@ set(COMMON_FLAGS -DDEBUG_PRINT_ENABLE -O3 -g -DUSB_TILE=tile[0] -DXUD_SIM_XSIM=1
 # drop packets.
 set(APP_PCA_ENABLE ON)
 
-foreach(dthreads ${TEST_DTHREADS_LIST})
-  foreach(ep ${TEST_EP_NUM_LIST})
-    foreach(address ${TEST_ADDRESS_LIST})
-      foreach(bus_speed ${TEST_BUS_SPEED_LIST})
-        foreach(hbw ${TEST_HBW_EP_LIST})
-          if(bus_speed STREQUAL FS)
-            set(bus_speed_int 1)
-            if(hbw STREQUAL hbw_on)
-              continue()  # High bandwidth is high speed only.
-            endif()
-          else()
-            set(bus_speed_int 2)
-          endif()
-          if(hbw STREQUAL hbw_on)
-            set(iso_max_txns 2)
-          else()
-            set(iso_max_txns 1)
-          endif()
-          set(config ${TEST_ARCH}_${TEST_FREQ}_${dthreads}_${ep}_${address}_${bus_speed}_${hbw})
-          set(APP_COMPILER_FLAGS_${config} ${TEST_FLAGS} ${COMMON_FLAGS}
-              -DXUD_TEST_SPEED=${bus_speed_int}
-              -DXUD_STARTUP_ADDRESS=${address}
-              -DTEST_DTHREADS=${dthreads}
-              -DTEST_EP_NUM=${ep}
-              -DXUD_CORE_CLOCK=${TEST_FREQ}
-              -DXUD_USB_ISO_MAX_TXNS_PER_MICROFRAME=${iso_max_txns})
-        endforeach()
-      endforeach()
-    endforeach()
-  endforeach()
+foreach(config IN LISTS test_configs)
+  if(test_configs_${config}_bus_speed STREQUAL FS)
+    set(bus_speed_int 1)
+  else()
+    set(bus_speed_int 2)
+  endif()
+  if(test_configs_${config}_hbw_support STREQUAL hbw_on)
+    set(iso_max_txns 2)
+  else()
+    set(iso_max_txns 1)
+  endif()
+  set(APP_COMPILER_FLAGS_${config} ${TEST_FLAGS} ${COMMON_FLAGS}
+      -DXUD_TEST_SPEED=${bus_speed_int}
+      -DXUD_STARTUP_ADDRESS=${test_configs_${config}_address}
+      -DTEST_DTHREADS=${test_configs_${config}_dummy_threads}
+      -DTEST_EP_NUM=${test_configs_${config}_ep}
+      -DXUD_CORE_CLOCK=${TEST_FREQ}
+      -DXUD_USB_ISO_MAX_TXNS_PER_MICROFRAME=${iso_max_txns})
 endforeach()

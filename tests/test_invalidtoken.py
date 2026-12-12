@@ -4,7 +4,7 @@
 # Same as simple RX bulk test but some invalid tokens also included
 import pytest
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_packet import TokenPacket, USB_PID
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction

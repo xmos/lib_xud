@@ -2,7 +2,7 @@
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
 import pytest
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_packet import USB_PID, TokenPacket, RxDataPacket
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction

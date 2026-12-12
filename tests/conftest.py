@@ -7,11 +7,10 @@ import time
 import sys
 import re
 from filelock import FileLock
-import itertools
 
 import pytest
 
-from helpers import get_usb_clk_phy, do_usb_test
+from helpers import get_usb_clk_phy, do_usb_test, TEST_PARAMS, TESTS_DIR
 import Pyxsim
 from xcoverage.xcov import xcov_process, xcov_combine, combine_process
 
@@ -25,36 +24,8 @@ XN_FILES = [
 combine_test = combine_process(os.path.dirname(os.path.abspath(__file__)))
 xcov_comb = xcov_combine()
 
-# Note, HS tests will be skipped unless 85MIPS are available to lib_xud
-PARAMS = {
-    "extended": {
-        "arch": ["xs3"],
-        "ep": [1, 4],
-        "address": [1],
-        "bus_speed": ["HS", "FS"],
-        "dummy_threads": [0, 5],  # Note, plus 2 for test cores
-        "core_freq": [600, 800],
-        "hbw_support": ["hbw_on", "hbw_off"]
-    },
-    "default": {
-        "arch": ["xs3"],
-        "ep": [1, 4],
-        "address": [1],
-        "bus_speed": ["HS", "FS"],
-        "dummy_threads": [0, 5],  # Note, plus 2 for test cores
-        "core_freq": [600],
-        "hbw_support": ["hbw_on", "hbw_off"]
-    },
-    "smoke": {
-        "arch": ["xs3"],
-        "ep": [1],
-        "address": [1],
-        "bus_speed": ["HS", "FS"],
-        "dummy_threads": [5],  # Note, plus 2 for test cores
-        "core_freq": [600],
-        "hbw_support": ["hbw_on", "hbw_off"]
-    },
-}
+for _test in TEST_PARAMS.tests:
+    assert os.path.isfile(os.path.join(TESTS_DIR, f"{_test}.py")), f"test_params.json: no test called {_test}"
 
 
 def pytest_addoption(parser):
@@ -93,41 +64,17 @@ def pytest_configure(config):
 
 
 def pytest_generate_tests(metafunc):
-    try:
-        PARAMS = metafunc.module.PARAMS  # noqa F401
-        if metafunc.config.getoption("clean"):
-            params = PARAMS.get("extended", PARAMS["default"])
-        elif metafunc.config.getoption("testlevel") == "smoke":
-            params = PARAMS.get("smoke", PARAMS["default"])
-        elif metafunc.config.getoption("testlevel") == "extended":
-            params = PARAMS.get("extended", PARAMS["default"])
-        else:
-            params = PARAMS["default"]
-        if metafunc.config.getoption("xcov"):
-            os.environ["enabletracing"] = "True"
-    except AttributeError:
-        params = {}
+    if metafunc.config.getoption("clean") or metafunc.config.getoption("testlevel") == "extended":
+        level = "extended"
+    elif metafunc.config.getoption("testlevel") == "smoke":
+        level = "smoke"
+    else:
+        level = "default"
+    if metafunc.config.getoption("xcov"):
+        os.environ["enabletracing"] = "True"
 
-    # param names that are also fixturenames (Arguments to test_RunUsbSession()).
-    param_names = [name for name in params if name in metafunc.fixturenames]
-
-    # Get all combinations of the various params
-    all_combinations = list(itertools.product(*(params[name] for name in param_names)))
-
-    # filter combinations such that hbw_support = 'hbw_on' runs only for bus_speed = 'HS'
-    filtered_combinations = []
-    for combo in all_combinations:
-        if not (combo[param_names.index('hbw_support')] == 'hbw_on' and combo[param_names.index('bus_speed')] != 'HS'):
-            filtered_combinations.append(combo)
-
-    # Do module based filtering.
-    # Any tests with 'hbw' in their names run only with hbw_support = 'hbw_on'
-    filtered_combinations_module = []
-    for combo in filtered_combinations:
-        if not ("hbw" in metafunc.module.__name__ and combo[param_names.index('hbw_support')] == "hbw_off"):
-            filtered_combinations_module.append(combo)
-
-    metafunc.parametrize(param_names, filtered_combinations_module)
+    # Each test function takes the parameters as arguments (test_RunUsbSession())
+    TEST_PARAMS.parametrize(metafunc, level)
 
 
 @pytest.fixture()
@@ -279,7 +226,9 @@ def copy_xn_files(worker_id, request):
             full_path = item.fspath
             test_dir = Path(full_path).with_suffix("")  # Strip suffix
             test_dir = os.path.basename(test_dir)  # Strip path leaving filename
-            test_dirs.add(test_dir)
+            # A test of the test bench itself has no application
+            if os.path.isdir(os.path.join(TESTS_DIR, test_dir, "src")):
+                test_dirs.add(test_dir)
             # test_dir_list.append(test_dir)
 
         for test_dir in test_dirs:

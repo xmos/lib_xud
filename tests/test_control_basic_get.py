@@ -1,10 +1,9 @@
 # Copyright 2016-2026 XMOS LIMITED.
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
-from copy import deepcopy
 
 import pytest
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_packet import (
     TokenPacket,
     TxDataPacket,
@@ -15,11 +14,6 @@ from usb_packet import (
 )
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction
-
-# Only test on EP 0 - Update params
-PARAMS = deepcopy(PARAMS)
-for k in PARAMS:
-    PARAMS[k].update({"ep": [0]})
 
 
 @pytest.fixture

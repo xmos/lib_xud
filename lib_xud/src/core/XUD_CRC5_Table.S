@@ -5,11 +5,16 @@
   * @author    Ross Owen, XMOS Limited
   */
 
+#if defined(__VX4B__)
+.section .rodata, "a", @progbits
+.p2align 2
+#else
 .section .dp.data, "adw", @progbits
-.globl crc5Table
-.type crc5Table, @object
 .cc_top crc5Table.func, crc5Table
 .align 4
+#endif
+.globl crc5Table
+.type crc5Table, @object
 crc5Table:
 .byte 0x2
 .byte 0x1d
@@ -2060,4 +2065,6 @@ crc5Table:
 .byte 0x17
 .byte 0x8
 .size crc5Table, .-crc5Table
+#ifndef __VX4B__
 .cc_bottom crc5Table.func
+#endif

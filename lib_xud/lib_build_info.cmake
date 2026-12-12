@@ -7,6 +7,7 @@ set(LIB_DEPENDENT_MODULES "")
 set(LIB_OPTIONAL_HEADERS xud_conf.h)
 
 set(LIB_ASM_SRCS src/core/XUD_IoLoop.S
+                 src/core/XUD_IoLoop_vx4b.S
                  src/core/XUD_TestMode.S
                  src/core/XUD_CRC5_Table.S
                  src/core/XUD_USBTile_Support.S

@@ -1,6 +1,8 @@
 // Copyright 2021-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
 
+#include <assert.h>
+#include <stddef.h>
 #include <xcore/chanend.h>
 
 #include "xud.h"
@@ -648,6 +650,128 @@ XUD_Result_t XUD_SetBuffer_EpMax(XUD_ep ep_in, unsigned char buffer[], unsigned 
     }
 
     return XUD_RES_OKAY;
+}
+
+void XUD_Kill(XUD_ep ep)
+{
+    XUD_SetTestMode(ep, 0);
+}
+
+#ifndef EP0_MAX_PACKET_SIZE
+#define EP0_MAX_PACKET_SIZE (64)
+#endif
+
+/* TODO Should take ep max length as a param - currently hardcoded as 64 (#11384) */
+XUD_Result_t XUD_DoGetRequest(XUD_ep ep_out, XUD_ep ep_in, unsigned char buffer[], unsigned length, unsigned requested)
+{
+    _Alignas(unsigned) unsigned char tmpBuffer[1024];
+    unsigned rxlength;
+    unsigned sendLength = ((int)length < (int)requested) ? length : requested;
+    XUD_Result_t result;
+
+    if ((result = XUD_SetBuffer_EpMax(ep_in, buffer, sendLength, EP0_MAX_PACKET_SIZE)) != XUD_RES_OKAY)
+    {
+        return result;
+    }
+
+    /* USB 2.0 8.5.3.2: Send < 0 length packet when data-length % 64 is 0
+     * Note, we also don't want to try and send 2 zero-length packets i.e. if sendLength = 0 */
+    if ((requested > length) && ((length % EP0_MAX_PACKET_SIZE) == 0))
+    {
+        XUD_SetBuffer(ep_in, tmpBuffer, 0);
+    }
+
+    /* Status stage - this should return -1 for reset or 0 for 0 length status stage packet */
+    return XUD_GetBuffer(ep_out, tmpBuffer, &rxlength);
+}
+
+void XUD_CloseEndpoint(XUD_ep one)
+{
+    chanend_t c = ((volatile XUD_ep_info *)one)->client_chanend;
+
+    chanend_out_end_token(c);       // Close channel to other side
+    chanend_check_end_token(c);     // Close channel to this side
+}
+
+XUD_BusState_t XUD_GetBusState(XUD_ep one, XUD_ep *two)
+{
+    /* Input bus update control token */
+    unsigned busStateCt = (unsigned char)chanend_in_control_token(((volatile XUD_ep_info *)one)->client_chanend);
+
+    if (two != NULL)
+    {
+        busStateCt = (unsigned char)chanend_in_control_token(((volatile XUD_ep_info *)*two)->client_chanend);
+    }
+
+    switch(busStateCt)
+    {
+        case XUD_BUS_RESET:
+            return XUD_BUS_RESET;
+        case XUD_BUS_SUSPEND:
+            return XUD_BUS_SUSPEND;
+        case XUD_BUS_RESUME:
+            return XUD_BUS_RESUME;
+        case XUD_BUS_KILL:
+            return XUD_BUS_KILL;
+        default:
+            assert(0);
+            break;
+    }
+    return 0; // Unreachable
+}
+
+/* Clear busUpdate flag and mark endpoint as not ready */
+static void XUD_EPUpdateCommon(XUD_ep one, XUD_ep *two)
+{
+    volatile XUD_ep_info *ep = (XUD_ep_info *)one;
+
+    /* Clear ready flag (tidies small race where EP marked ready just after XUD clears ready due to reset */
+    *(volatile unsigned *)ep->array_ptr = 0;
+
+    /* Clear busUpdate flag */
+    ep->busUpdate = 0;
+
+    if (two != NULL)
+    {
+        ep = (XUD_ep_info *)*two;
+        *(volatile unsigned *)ep->array_ptr = 0;
+        ep->busUpdate = 0;
+    }
+}
+
+XUD_Result_t XUD_AckBusState(XUD_ep one, XUD_ep *two)
+{
+    XUD_EPUpdateCommon(one, two);
+
+    /* Send ack (value not important) */
+    chanend_out_control_token(((volatile XUD_ep_info *)one)->client_chanend, 9);
+
+    if (two != NULL)
+    {
+        chanend_out_control_token(((volatile XUD_ep_info *)*two)->client_chanend, 9);
+    }
+
+    return XUD_RES_OKAY;
+}
+
+XUD_BusSpeed_t XUD_ResetEndpoint(XUD_ep one, XUD_ep *two)
+{
+    XUD_EPUpdateCommon(one, two);
+
+    /* Expect a word with speed */
+    unsigned busSpeed = chanend_in_word(((volatile XUD_ep_info *)one)->client_chanend);
+
+    if (two != NULL)
+    {
+        busSpeed = chanend_in_word(((volatile XUD_ep_info *)*two)->client_chanend);
+    }
+
+    return (XUD_BusSpeed_t) busSpeed;
+}
+
+XUD_ep XUD_InitEp(chanend c)
+{
+    return chanend_in_word(c);
 }
 
 // legacy

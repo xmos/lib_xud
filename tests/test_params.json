@@ -62,6 +62,8 @@
         "test_iso_rx_basic": {"core_freq": [600, 800]},
         "test_iso_tx_basic": {"core_freq": [600, 800]},
         "test_stall_control": {"ep": [0]},
-        "test_stall_control_epready": {"ep": [0]}
+        "test_stall_control_epready": {"ep": [0]},
+        "test_testmode_packet": {"ep": [0], "bus_speed": ["HS"]},
+        "test_testmode_se0_nak": {"ep": [0], "bus_speed": ["HS"]}
     }
 }

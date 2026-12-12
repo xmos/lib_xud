@@ -1,10 +1,25 @@
 // Copyright 2021-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
 
+#include <xcore/chanend.h>
+
 #include "xud.h"
 #include "XUD_USB_Defines.h"
 
 extern XUD_ep_info ep_info[USB_MAX_NUM_EP];
+
+/* Input a byte from XUD. chanend_in_byte() returns a char, and widening that
+ * costs the receive path an instruction that the input itself makes redundant. */
+__attribute__((always_inline)) static inline unsigned XUD_InByte(chanend_t c)
+{
+#if defined(__XS2A__) || defined(__XS3A__)
+    unsigned byte;
+    asm volatile("int %0, res[%1]" : "=r"(byte) : "r"(c));
+    return byte;
+#else
+    return (unsigned char)chanend_in_byte(c);
+#endif
+}
 
 void XUD_ResetEpStateByAddr(unsigned epAddr)
 {
@@ -128,29 +143,25 @@ __attribute__((always_inline)) static XUD_Result_t XUD_GetBuffer_Finish(chanend 
 
     unsigned length;
     unsigned lengthTail;
-    unsigned busUpdate;
     unsigned recv_length;
 
 
     /* Wait for XUD response */
-    asm volatile("testct %0, res[%1]" : "=r"(busUpdate) : "r"(c));
-
-    if(busUpdate)
+    if(chanend_test_control_token_next_byte(c))
     {
         return XUD_RES_UPDATE;
     }
 
     /* Input packet length (words) */
-    asm volatile("in %0, res[%1]" : "=r"(length) : "r"(c));
+    length = chanend_in_word(c);
 
 #if (XUD_USB_ISO_MAX_TXNS_PER_MICROFRAME > 1)
     /* Input (micro) frame counter */
-    unsigned frame;
-    asm volatile("int %0, res[%1]" : "=r"(frame) : "r"(c));
+    unsigned frame = XUD_InByte(c);
 #endif
 
     /* Input tail length (bytes) */
-    asm volatile("int %0, res[%1]" : "=r"(lengthTail) : "r"(c));
+    lengthTail = XUD_InByte(c);
 
     /* Bits to bytes */
     lengthTail >>= 3;
@@ -348,9 +359,6 @@ void XUD_GetData_Select(chanend c, XUD_ep e, unsigned *datalength, XUD_Result_t 
 XUD_Result_t XUD_GetSetupBuffer(XUD_ep e, unsigned char buffer[], unsigned *datalength)
 {
     volatile XUD_ep_info *ep = (XUD_ep_info*) e;
-    unsigned busUpdate;
-    unsigned length;
-    unsigned lengthTail;
 
     /* Check if we missed a bus state update */
     if(ep->busUpdate)
@@ -366,19 +374,17 @@ XUD_Result_t XUD_GetSetupBuffer(XUD_ep e, unsigned char buffer[], unsigned *data
     *array_ptr_setup = (unsigned) ep;
 
     /* Wait for XUD response */
-    asm volatile("testct %0, res[%1]" : "=r"(busUpdate) : "r"(ep->client_chanend));
-
-    if(busUpdate)
+    if(chanend_test_control_token_next_byte(ep->client_chanend))
     {
         return XUD_RES_UPDATE;
     }
 
     /* Input packet length (words) */
-    asm volatile("in %0, res[%1]" : "=r"(length) : "r"(ep->client_chanend));
+    (void)chanend_in_word(ep->client_chanend);
 
     /* Input tail length (bytes) */
     /* TODO Check CT vs T */
-    asm volatile("inct %0, res[%1]" : "=r"(lengthTail) : "r"(ep->client_chanend));
+    (void)chanend_in_control_token(ep->client_chanend);
 
     /* Reset PID toggling on receipt of SETUP (both IN and OUT) */
 #ifdef __XS2A__
@@ -483,19 +489,16 @@ XUD_Result_t XUD_SetBuffer_Finish(chanend c, XUD_ep e)
 {   // NOCOVER
     (void)c;
     volatile XUD_ep_info * ep = (XUD_ep_info*) e;
-    unsigned isReset;
-    unsigned frame;
 
     /* Wait for XUD response */
-    asm volatile("testct %0, res[%1]" : "=r"(isReset) : "r"(ep->client_chanend));
-
-    if(isReset)
+    if(chanend_test_control_token_next_byte(ep->client_chanend))
     {
         return XUD_RES_UPDATE;
     }
 
     /* Data sent okay */
-    asm volatile("in %0, res[%1]" : "=r"(frame) : "r"(ep->client_chanend));
+    unsigned frame = chanend_in_word(ep->client_chanend);
+    (void)frame; /* Only high-bandwidth ISO uses the frame number */
 
     /* Don't do any PID toggling for Iso EP's */
     if(ep->epType != XUD_EPTYPE_ISO)

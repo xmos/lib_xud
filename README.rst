@@ -1,7 +1,7 @@
 :orphan:
 
 ###########################
-lib_xud: USB Device Library
+lib_xud: USB device library
 ###########################
 
 :vendor: XMOS
@@ -58,13 +58,11 @@ Required libraries (dependencies)
 Related application notes
 *************************
 
-The following application notes use this library:
-
-* `AN00124 - USB CDC Class as Virtual Serial Port <https://www.xmos.com/application-notes/an00124>`_
-* `AN00125 - USB Mass Storage Device Class <https://www.xmos.com/application-notes/an00125>`_
-* `AN00127 - USB Video Class Device <https://www.xmos.com/application-notes/an00127>`_
-* `AN00131 - USB CDC-ECM Class for Ethernet over USB <https://www.xmos.com/application-notes/an00131>`_
-* `AN00136 - Example USB Vendor Specific Device <https://www.xmos.com/application-notes/an00136>`_
+* `AN00124: USB CDC Class as Virtual Serial Port <https://www.xmos.com/application-notes/an00124>`_
+* `AN00125: USB Mass Storage Device Class <https://www.xmos.com/application-notes/an00125>`_
+* `AN00127: USB Video Class Device <https://www.xmos.com/application-notes/an00127>`_
+* `AN00131: USB CDC-ECM Class for Ethernet over USB <https://www.xmos.com/application-notes/an00131>`_
+* `AN00136: Example USB Vendor Specific Device <https://www.xmos.com/application-notes/an00136>`_
 
 *******
 Support

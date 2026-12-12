@@ -12,9 +12,8 @@ the access limitation and any material verification gaps.
 ## Repository-Specific Guidance
 
 <!--
-Add only information specific to this repository, such as supported targets,
-required toolchain versions, hardware constraints, build and test commands,
-and compatibility or legacy requirements. Link to existing repository
-documentation where appropriate; do not duplicate shared xskills instructions.
+Add only information an agent needs that this repository's README and
+documentation do not already cover. Link to that documentation rather than
+repeating it, and do not duplicate shared xskills instructions. Leave this
+section empty if there is nothing to add.
 -->
-

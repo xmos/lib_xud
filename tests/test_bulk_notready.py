@@ -4,7 +4,7 @@ from usb_session import UsbSession
 from usb_transaction import UsbTransaction
 from usb_packet import TokenPacket, TxDataPacket, RxHandshakePacket, USB_PID
 import pytest
-from conftest import PARAMS, test_RunUsbSession
+from conftest import test_RunUsbSession
 
 
 @pytest.fixture

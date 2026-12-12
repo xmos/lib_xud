@@ -6,21 +6,15 @@
 # device attach time. The test checks that the EP's receive the notification when we expect
 # then to and that data is sent/received as expected.
 
-from copy import deepcopy
 
 import pytest
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_packet import CreateSofToken
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction
 from usb_signalling import UsbDeviceAttach
 from usb_phy import USB_PKT_TIMINGS
-
-# Only need to run device attach tests for one ep/address
-PARAMS = deepcopy(PARAMS)
-for k in PARAMS:
-    PARAMS[k].update({"ep": [1], "address": [1]})
 
 
 @pytest.fixture

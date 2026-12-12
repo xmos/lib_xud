@@ -1,17 +1,12 @@
 # Copyright 2016-2026 XMOS LIMITED.
 # This Software is subject to the terms of the XMOS Public Licence: Version 1.
 import pytest
-from copy import deepcopy
 
-from conftest import PARAMS, test_RunUsbSession  # noqa F401
+from conftest import test_RunUsbSession  # noqa F401
 from usb_session import UsbSession
 from usb_transaction import UsbTransaction
 from usb_packet import CreateSofToken
 
-# Run at increased system frequency
-PARAMS = deepcopy(PARAMS)
-for k in PARAMS:
-    PARAMS[k].update({"core_freq": [600, 800]})
 
 @pytest.fixture
 def test_session(ep, address, bus_speed, core_freq):

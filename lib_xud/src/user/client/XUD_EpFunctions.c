@@ -652,6 +652,17 @@ XUD_Result_t XUD_SetBuffer_EpMax(XUD_ep ep_in, unsigned char buffer[], unsigned 
     return XUD_RES_OKAY;
 }
 
+void XUD_SetTestMode(XUD_ep ep, unsigned testMode)
+{
+    chanend_t c = ((volatile XUD_ep_info *)ep)->client_chanend;
+
+    chanend_out_end_token(c);
+    chanend_check_end_token(c);
+    chanend_out_word(c, testMode);
+    chanend_out_end_token(c);
+    chanend_check_end_token(c);
+}
+
 void XUD_Kill(XUD_ep ep)
 {
     XUD_SetTestMode(ep, 0);

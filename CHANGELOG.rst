@@ -11,6 +11,8 @@ UNRELEASED
   * CHANGED:  Standard request handling, the bus state and control request
     helpers and XUD_SetTestMode() are implemented in C instead of XC and
     assembly. The API is unchanged
+  * ADDED:    Initial support for VX4B (xcore-400) devices, with one
+    transaction per microframe
 
 4.0.1
 -----

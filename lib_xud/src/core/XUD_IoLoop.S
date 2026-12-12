@@ -1,6 +1,9 @@
 // Copyright 2011-2026 XMOS LIMITED.
 // This Software is subject to the terms of the XMOS Public Licence: Version 1.
 
+// The VX4B loop is XUD_IoLoop_vx4b.S, a translation of this file
+#ifndef __VX4B__
+
 // XUD_IoLoop.S
 // Main USB interfacing loop
 //
@@ -390,3 +393,4 @@ Return:
 #include "./included/XUD_PidJumpTable.S"
 #include "./included/XUD_PidJumpTable_RxData.S"
 
+#endif

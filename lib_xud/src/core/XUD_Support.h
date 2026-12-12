@@ -15,6 +15,12 @@ typedef unsigned XUD_chan;
 // Delay execution (Uses timer)
 void XUD_Sup_Delay(unsigned x);
 
+#ifdef __VX4B__
+unsigned XUD_Sup_GetResourceId(chanend c);
+unsigned char XUD_Sup_inct(XUD_chan c);
+void XUD_Sup_outuint(XUD_chan c, unsigned x);
+void XUD_Sup_outct(XUD_chan c, unsigned char x);
+#else
 inline unsigned XUD_Sup_GetResourceId(chanend c)
 {
     unsigned id;
@@ -59,5 +65,6 @@ inline void XUD_Sup_outct(XUD_chan c, unsigned char x)
 {
     asm volatile("outct res[%0], %1" : /* no outputs */ : "r"(c), "r"(x));
 }
+#endif
 
 #endif

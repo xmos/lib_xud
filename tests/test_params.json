@@ -40,6 +40,7 @@
         "test_control_basic_get_epmax": {"ep": [0]},
         "test_control_basic_set": {"ep": [0]},
         "test_control_notready": {"ep": [0]},
+        "test_control_std_requests": {"ep": [0]},
         "test_control_traffic": {"ep": [0]},
         "test_crc_basic": {
             "ep": [1],
@@ -61,6 +62,9 @@
         "test_iso_rx_basic": {"core_freq": [600, 800]},
         "test_iso_tx_basic": {"core_freq": [600, 800]},
         "test_stall_control": {"ep": [0]},
-        "test_stall_control_epready": {"ep": [0]}
+        "test_stall_control_epready": {"ep": [0]},
+        "test_suspend_resume_notification": {"ep": [1], "address": [1]},
+        "test_testmode_packet": {"ep": [0], "bus_speed": ["HS"]},
+        "test_testmode_se0_nak": {"ep": [0], "bus_speed": ["HS"]}
     }
 }

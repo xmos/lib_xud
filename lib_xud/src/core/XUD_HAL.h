@@ -17,7 +17,10 @@
 // TODO should be properly in HAL
 unsigned XtlSelFromMhz(unsigned m);
 #else
+#ifdef __XC__
+/* Uses tileref and reference parameters, so XC only */
 #include "XUD_USBTile_Support.h"
+#endif
 #include "xs1_to_glx.h"
 #include "xs2_su_registers.h"
 #endif
@@ -85,6 +88,11 @@ void XUD_HAL_SetDeviceAddress(unsigned char address);
  * \brief   Enable USB funtionality in the device
  **/
 void XUD_HAL_EnableUsb(unsigned pwrConfig);
+
+#ifdef __VX4B__
+/* Configure the USB shim ports and clock blocks on the USB tile. */
+void XUD_HAL_ConfigurePorts(void);
+#endif
 
 /**
  * \brief  HAL funtion to get state of VBUS line, if any

@@ -20,8 +20,9 @@ configure one build directory for each frequency the tests use::
     cmake -G "Unix Makefiles" -B build_600 -DTEST_FREQ=600
     cmake -G "Unix Makefiles" -B build_800 -DTEST_FREQ=800
 
-Nothing is compiled at this point. Each test builds the configuration it is
-about to run, the first time it needs it.
+The applications are excluded from the default target, so nothing is compiled
+at this point, nor by ``xmake -C build_600``. Each test builds the
+configuration it is about to run, the first time it needs it.
 
 Running
 .......

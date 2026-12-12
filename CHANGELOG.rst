@@ -8,6 +8,9 @@ UNRELEASED
     and corrected the resource and configuration guidance.
   * CHANGED:  Simulator tests build with XCommon CMake instead of xcommon
     Makefiles; each test builds only the configurations it runs
+  * CHANGED:  Standard request handling, the bus state and control request
+    helpers and XUD_SetTestMode() are implemented in C instead of XC and
+    assembly. The API is unchanged
 
 4.0.1
 -----
